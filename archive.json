@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-15T04:25:46.138754+00:00",
+  "timestamp": "2026-11-17T06:07:39.472444+00:00",
   "repo": "rohanmahy/mls-semiprivatemessage",
   "labels": [
     {
@@ -49,7 +49,24 @@
       "color": "ffffff"
     }
   ],
-  "issues": [],
+  "issues": [
+    {
+      "number": 2,
+      "id": "I_kwDOMTHFl88AAAABfwmUkg",
+      "title": "external_receivers is registered as a component but described as a GroupContext extension",
+      "url": "https://github.com/rohanmahy/mls-semiprivatemessage/issues/2",
+      "state": "OPEN",
+      "author": "MarkAtwood",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Since -07, \u00a75.2 registers `external_receivers` as an MLS Component Type,\nand -08 picked 0x0007 for it. The prose still treats it as an extension:\n\n- \u00a71 calls it \"the `external_receivers` GroupContext extension\".\n- \u00a73 says its syntax \"mirrors the syntax of the `external_senders`\n  extension\", and that a group needs \"at least one entry in the\n  `external_receivers` GroupContext extension\".\n- \u00a75.2 itself still uses the Extension Types template (\"Message(s): GC.\n  This extension may appear in GroupContext objects.\").\n\nAn implementer reading \u00a71 and \u00a73 would put it in\n`GroupContext.extensions` as extension type 0x0007, which is\n`supported_wire_formats` in draft-ietf-mls-extensions-11 \u00a77.1.2. The two\nreadings also update differently. As an extension it changes by\nGroupContextExtensions, which replaces every extension at once. As a\ncomponent in `app_data_dictionary`, it changes by AppDataUpdate\n(mls-extensions-11 \u00a74.7). As Jason Bolduc pointed out on mimi@, the\nreceiver key is a static HPKE key and rotating it is what limits\nexposure, so the cheaper update path matters.\n\nI read the component as what you intend. If so, \u00a71 and \u00a73 would say it\nis a component carried in `app_data_dictionary`, \u00a73 would say a group\nusing SemiPrivateMessage needs at least one entry in it, and \u00a75.2 would\nuse the component template. I'm happy to send a PR for that.\n\nI'm asking before implementing it in mimid. I also have some smaller\nitems from the same read: the hash check in \u00a73.3 needs the GroupContext\nas much as the signature check does; `sender_leaf_node` in \u00a73.3 should\nbe `sender_leaf_index`; the `key(s)_and_nonces` names vary in \u00a73.1; the\nbyte encoding of the `partial_context_hash` input isn't stated; and the\nreference is still mls-extensions-10. I can send those as a separate\nissue and PR.\n",
+      "createdAt": "2026-11-16T16:57:54Z",
+      "updatedAt": "2026-11-16T16:57:54Z",
+      "closedAt": null,
+      "comments": []
+    }
+  ],
   "pulls": [
     {
       "number": 1,
